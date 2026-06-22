@@ -4,7 +4,33 @@ import pandas as pd
 # Konfiguration der Seite
 st.set_page_config(page_title="DCF Modell", layout="centered")
 
-st.title("Dynamisches DCF-Modell")
+# --- URL-PARAMETER AUSLESEN ---
+qp = st.query_params
+
+# Werte aus der URL holen (mit Standardwerten als Fallback)
+ticker = qp.get("ticker", "Unternehmen")
+
+try:
+    def_fcf = float(qp.get("fcf", 1000.0))
+except ValueError:
+    def_fcf = 1000.0
+
+try:
+    def_growth = float(qp.get("growth", 15.0))
+except ValueError:
+    def_growth = 15.0
+
+try:
+    def_wacc = float(qp.get("wacc", 10.0))
+except ValueError:
+    def_wacc = 10.0
+
+try:
+    def_tg = float(qp.get("tg", 3.0))
+except ValueError:
+    def_tg = 3.0
+
+st.title(f"Dynamisches DCF-Modell: {ticker}")
 st.markdown("Passe die Regler an, um die Unternehmensbewertung in Echtzeit zu berechnen.")
 
 # --- EINGABEN (Schieberegler & Textfelder) ---
@@ -12,12 +38,13 @@ st.subheader("1. Annahmen treffen")
 col1, col2 = st.columns(2)
 
 with col1:
-    current_fcf = st.number_input("Aktueller Free Cash Flow (Mio. $)", value=1000, step=100)
-    growth_rate = st.slider("Wachstumsrate (Jahre 1-5) in %", min_value=1, max_value=50, value=15) / 100
+    # Die ausgelesenen URL-Werte (def_...) werden hier als 'value' eingesetzt
+    current_fcf = st.number_input("Aktueller Free Cash Flow (Mio. $)", value=def_fcf, step=100.0)
+    growth_rate = st.slider("Wachstumsrate (Jahre 1-5) in %", min_value=1.0, max_value=50.0, value=def_growth) / 100
 
 with col2:
-    discount_rate = st.slider("Diskontierungssatz (WACC) in %", min_value=5, max_value=20, value=10) / 100
-    terminal_rate = st.slider("Ewige Wachstumsrate (Terminal) in %", min_value=1, max_value=6, value=3) / 100
+    discount_rate = st.slider("Diskontierungssatz (WACC) in %", min_value=5.0, max_value=20.0, value=def_wacc) / 100
+    terminal_rate = st.slider("Ewige Wachstumsrate (Terminal) in %", min_value=1.0, max_value=6.0, value=def_tg) / 100
 
 # --- BERECHNUNG (DCF Logik) ---
 years = 5
